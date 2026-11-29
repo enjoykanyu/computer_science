@@ -305,3 +305,26 @@ public:
 };
 ```
 注意：关键陷阱：函数返回引用，不代表 auto 自动保留引用
+
+### auto的类型推导与顶层const
+```cpp
+const int value = 10;
+
+auto a = value;
+```
+a的类型是int
+顶层const被去掉了
+
+如果想保留只读属性：
+```cpp
+const auto a = value;
+```
+引用形式则不同：
+```cpp
+const int value = 10;
+
+auto& a = value;
+// a 的类型是 const int&
+
+```
+因为引用必须保留对象的只读性质
