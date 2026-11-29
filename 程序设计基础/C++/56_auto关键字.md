@@ -328,3 +328,14 @@ auto& a = value;
 
 ```
 因为引用必须保留对象的只读性质
+
+### 总结
+| 写法 | 主要含义 |
+|---|---|
+| `auto x = expr;` | 推导值类型，通常创建副本 |
+| `const auto x = expr;` | 推导类型并让变量本身只读 |
+| `auto& x = expr;` | 推导引用，可修改原对象 |
+| `const auto& x = expr;` | 常量引用，不拷贝、不修改原对象 |
+| `auto* p = &value;` | 推导指针类型 |
+| `auto f() { return expr; }` | C++14 自动推导函数返回类型 |
+| `auto f() -> Type` | C++11 尾置返回类型 |
