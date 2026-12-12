@@ -33,3 +33,57 @@ auto lambda = [](int value)
 };
 ```
 这里的 lambda 实际上是一个匿名闭包对象，而不是普通函数指针
+
+### lambda用法
+```cpp
+#include <iostream>
+#include <vector>
+
+void ForEach(const std::vector<int>& values, void(*func)(int))
+{
+    for (int value : values)
+    {
+        func(value);
+    }
+}
+```
+
+foreach接受两个参数
+第二个参数是函数指针，表示：
+- 返回值类型必须是 void
+- 必须接收一个 int
+- 函数体由调用者传入
+  调用时可以直接传入 Lambda：
+  
+```cpp
+std::vector<int> values = { 1, 5, 4, 2, 3 };
+
+ForEach(values, [](int value)
+{
+    std::cout << "Value: " << value << std::endl;
+});
+```
+foreach内部执行
+```cpp
+for (int value : values)
+{
+    func(value);
+}
+```
+
+当 value 依次取出 1、5、4、2、3 时，`func(value)` 就会调用传入的 Lambda
+
+这里函数指针规定了 Lambda 必须满足的签名：
+void(int)
+
+所以 Lambda 的形参必须是 int，并且不能返回其他类型。
+
+这体现了 Lambda 的一个重要用途。调用方只需要说明“遍历时执行什么”，`ForEach` 自己决定“什么时候执行”。这就是回调函数和延迟执行的基本思想。
+
+事件系统、线程任务、按钮点击处理、定时器回调，都可以使用相同模式：
+```cpp
+RegisterCallback([]()
+{
+    std::cout << "Event happened" << std::endl;
+});
+```
