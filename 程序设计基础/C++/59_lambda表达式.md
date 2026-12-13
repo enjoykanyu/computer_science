@@ -87,3 +87,64 @@ RegisterCallback([]()
     std::cout << "Event happened" << std::endl;
 });
 ```
+
+
+### Lambda 的语法
+
+将Lambda 存入`auto`变量，再把它传给 `ForEach`：
+
+```cpp
+auto lambda = [](int value)
+{
+    std::cout << "Value: " << value << std::endl;
+};
+
+ForEach(values, lambda);
+```
+
+`auto` 用于推导编译器生成的匿名闭包类型。常见完整形式如下：
+
+```cpp
+[captures](parameters) mutable constexpr noexcept -> return_type
+{
+    // 函数体
+}
+```
+
+方括号是捕获列表，圆括号是参数列表，花括号是函数体。`mutable`、`constexpr`、`noexcept` 和显式返回类型都是可选语法，实际可用形式取决于 C++ 版本和具体上下文。返回类型通常可以由编译器推导：
+
+```cpp
+auto doubleValue = [](int value)
+{
+    return value * 2;
+};
+```
+
+也可以写明返回类型：
+
+```cpp
+auto doubleValue = [](int value) -> int
+{
+    return value * 2;
+};
+```
+
+捕获列表由零个或多个逗号分隔的捕获项组成。常见形式：
+
+```cpp
+[]          // 不捕获外部局部变量
+[a]         // 按值捕获 a
+[&a]        // 按引用捕获 a
+[=]         // 对 odr-use 的外部局部变量按值捕获
+[&]         // 对 odr-use 的外部局部变量按引用捕获
+[this]      // 捕获 this 指针
+```
+
+可以混合默认捕获与显式捕获：
+
+```cpp
+[=, &b]     // 默认按值，b 按引用
+[&, a]      // 默认按引用，a 按值
+```
+
+默认捕获只作用于 Lambda 实际使用且允许捕获的外层变量，不代表程序中所有变量都被无条件复制或引用。全局变量和静态存储期变量通常不需要捕获。
