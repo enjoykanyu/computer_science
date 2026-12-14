@@ -148,3 +148,69 @@ auto doubleValue = [](int value) -> int
 ```
 
 默认捕获只作用于 Lambda 实际使用且允许捕获的外层变量，不代表程序中所有变量都被无条件复制或引用。全局变量和静态存储期变量通常不需要捕获。
+
+## 捕获外部变量
+
+以外层变量 `a` 为例：
+
+```cpp
+int a = 5;
+
+auto lambda = [](int value)
+{
+    std::cout << a << std::endl; // 错误：a 没有被捕获
+};
+```
+
+Lambda 可能在之后才被调用，外层变量不会自动成为闭包状态，因此必须在捕获列表中说明如何访问它。
+
+### 按值捕获
+
+```cpp
+int a = 5;
+
+auto lambda = [a](int value)
+{
+    std::cout << a << std::endl;
+};
+```
+
+`a` 的值在 Lambda 创建时被复制进闭包。之后外部 `a` 的变化不会更新这个副本。
+
+### 按引用捕获
+
+```cpp
+int a = 5;
+
+auto lambda = [&a](int value)
+{
+    std::cout << a << std::endl;
+};
+```
+
+Lambda 访问外部原变量，因此也可以修改它：
+
+```cpp
+auto lambda = [&a]()
+{
+    a = 10;
+};
+```
+
+引用捕获适合避免复制大型对象或确实需要修改原对象的场景，但被引用对象必须活得比 Lambda 的调用时间更久。例如，若将引用捕获的 Lambda 保存起来，外层局部变量离开作用域后再调用，就会访问悬空引用：
+
+```cpp
+std::function<void()> callback;
+
+{
+    int value = 5;
+    callback = [&value]()
+    {
+        std::cout << value << std::endl;
+    };
+}
+
+callback(); // value 已销毁，引用悬空
+```
+
+成员函数中的 `[this]` 捕获的是当前对象指针，Lambda 可通过它访问成员；调用 Lambda 时对象仍须有效。较新的 C++ 版本还提供 `[*this]`，可将当前对象复制进闭包。
