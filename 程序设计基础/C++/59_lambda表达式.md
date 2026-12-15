@@ -214,3 +214,27 @@ callback(); // value 已销毁，引用悬空
 ```
 
 成员函数中的 `[this]` 捕获的是当前对象指针，Lambda 可通过它访问成员；调用 Lambda 时对象仍须有效。较新的 C++ 版本还提供 `[*this]`，可将当前对象复制进闭包。
+
+## 捕获Lambda与原生函数指针
+
+无捕获 Lambda 可以传给匹配的原生函数指针：
+
+```cpp
+ForEach(values, [](int value)
+{
+    std::cout << value << std::endl;
+});
+```
+
+捕获变量后则不行：
+
+```cpp
+int a = 5;
+
+ForEach(values, [a](int value)
+{
+    std::cout << a << std::endl;
+});
+```
+
+原生函数指针只表示函数入口地址，没有空间携带 Lambda 的捕获状态。捕获 Lambda 则是带状态的闭包对象，里面既有调用逻辑，也保存捕获的数据，因此不是普通函数指针。
