@@ -238,3 +238,48 @@ ForEach(values, [a](int value)
 ```
 
 原生函数指针只表示函数入口地址，没有空间携带 Lambda 的捕获状态。捕获 Lambda 则是带状态的闭包对象，里面既有调用逻辑，也保存捕获的数据，因此不是普通函数指针。
+
+
+## 用`std::function`接收可调用对象
+
+Cherno 将回调参数换成 `std::function`，并包含 `<functional>`：
+
+```cpp
+#include <functional>
+
+void ForEach(
+    const std::vector<int>& values,
+    const std::function<void(int)>& func)
+{
+    for (int value : values)
+    {
+        func(value);
+    }
+}
+```
+
+`std::function<void(int)>` 是一个可调用对象包装器，签名表示返回 `void`、接收一个 `int`。它可以保存函数指针、Lambda、重载了 `operator()` 的函子等，因此能接收捕获 Lambda：
+
+```cpp
+int a = 5;
+
+ForEach(values, [a](int value)
+{
+    std::cout << "a = " << a << ", value = " << value << std::endl;
+});
+```
+
+`std::function` 通过类型擦除隐藏实际可调用对象的具体类型，方便统一接口，但可能带来间接调用和存储开销。另一种常见接口是模板参数：
+
+```cpp
+template<typename Function>
+void ForEach(const std::vector<int>& values, Function func)
+{
+    for (int value : values)
+    {
+        func(value);
+    }
+}
+```
+
+这里模板直接以实际 Lambda 闭包类型实例化，不需要类型擦除。视频此处着重说明：捕获 Lambda 不能交给原生函数指针，而可交给能够保存一般可调用对象的接口。
