@@ -283,3 +283,67 @@ void ForEach(const std::vector<int>& values, Function func)
 ```
 
 这里模板直接以实际 Lambda 闭包类型实例化，不需要类型擦除。视频此处着重说明：捕获 Lambda 不能交给原生函数指针，而可交给能够保存一般可调用对象的接口。
+
+## mutable与值捕获副本
+
+按值捕获后，默认不能修改闭包中的捕获副本：
+
+```cpp
+int a = 5;
+
+auto lambda = [a]()
+{
+    a = 10; // 默认不允许
+};
+```
+
+原因是 Lambda 的调用运算符默认是 `const` 的，按值捕获的闭包成员不能在该 `const` 调用运算符中被修改。加上 `mutable` 后，调用运算符不再是 `const`：
+
+```cpp
+int a = 5;
+
+auto lambda = [a]() mutable
+{
+    a = 10;
+};
+
+lambda();
+// 外部 a 仍然是 5，修改的是闭包里的副本
+```
+
+`mutable` 不会把值捕获变成引用捕获。需要修改外部变量时应当按引用捕获：
+
+```cpp
+int a = 5;
+
+auto lambda = [&a]()
+{
+    a = 10;
+};
+
+lambda(); // 外部 a 变成 10
+```
+
+值捕获副本可以作为 Lambda 的内部状态，在多次调用间保留：
+
+```cpp
+auto counter = [count = 0]() mutable
+{
+    return ++count;
+};
+
+std::cout << counter() << std::endl; // 1
+std::cout << counter() << std::endl; // 2
+std::cout << counter() << std::endl; // 3
+```
+
+`constexpr` 是 Lambda 可用的说明符之一。符合常量表达式要求的 Lambda 可用于编译期计算：
+
+```cpp
+constexpr auto square = [](int value)
+{
+    return value * value;
+};
+
+constexpr int result = square(5);
+```
