@@ -347,3 +347,44 @@ constexpr auto square = [](int value)
 
 constexpr int result = square(5);
 ```
+
+## 使用std::find_if 查找元素
+
+使用 `<algorithm>` 中的 `std::find_if`：
+
+```cpp
+#include <algorithm>
+
+std::vector<int> values = { 1, 5, 4, 2, 3 };
+
+auto it = std::find_if(
+    values.begin(),
+    values.end(),
+    [](int value)
+    {
+        return value > 3;
+    }
+);
+```
+
+`std::find_if(first, last, predicate)` 接收一个半开迭代器范围 `[first, last)` 和一个谓词。谓词对范围中的元素依次调用，并返回可转换为 `bool` 的结果。首次返回 `true` 时，算法返回指向该元素的迭代器。
+
+对于 `{ 1, 5, 4, 2, 3 }`，检查过程是：
+
+```text
+1 > 3  → false
+5 > 3  → true
+```
+
+所以 `it` 指向 `5`。若没有元素满足条件，返回值是 `values.end()`，因此应先检查再解引用：
+
+```cpp
+if (it != values.end())
+{
+    std::cout << *it << std::endl;
+}
+```
+
+`values.end()` 是尾后迭代器，不能解引用。该算法按迭代器顺序查找，最多检查范围中的每个元素。
+
+这个例子展示了 Lambda 为什么适合算法：判断条件只在此处使用，将它直接写成谓词，比为 `value > 3` 单独定义一个具名函数更贴近调用意图。
