@@ -179,3 +179,52 @@ int main()
 ```
 
 `a` 是 `apple` 的别名，仍保留限定访问的清晰度，同时缩短路径。命名空间别名本身也有作用域，例如上例在命名空间作用域声明的 `a` 可用于其后代码；若把声明写在函数体内，它只在该块内可见
+
+###  嵌套命名空间与嵌套路径别名
+
+命名空间可以嵌套，用来把组件进一步分组：
+
+```cpp
+namespace apple
+{
+    namespace functions
+    {
+        void Print()
+        {
+            // ...
+        }
+    }
+}
+```
+
+完整限定名为：
+
+```cpp
+apple::functions::Print();
+```
+
+如果只想在某个作用域省略这段路径，可以直接对嵌套命名空间使用 using-directive：
+
+```cpp
+using namespace apple::functions;
+
+int main()
+{
+    Print();
+}
+```
+
+也可以为完整的嵌套路径建立别名：
+
+```cpp
+namespace a = apple::functions;
+
+int main()
+{
+    a::Print();
+}
+```
+
+建议把别名或 using-directive 限制在尽量小的作用域。如果只在 `if` 代码块里需要，就放在那个块里；只在函数里需要，就放在函数体中。文件全局作用域应作为最后的选择，头文件中尤其要避免全局 using-directive。
+
+如果每个文件都把命名空间里的名称无差别地带入全局查找，命名空间隔离名称的价值就会被削弱，库和应用代码仍可能因同名名称冲突
