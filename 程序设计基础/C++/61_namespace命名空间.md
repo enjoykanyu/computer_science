@@ -95,3 +95,45 @@ orange::print
 ```
 
 因此两套代码可以共存。视频将避免命名冲突称为命名空间的核心目的。更完整地说，命名空间也提供代码组织和限定查找的边界；但本集主要讨论的实际收益就是不同组件可使用相同的局部名称
+
+### 用::限定要访问的名称
+
+两个 `print` 都存在时，调用方可以明确写出所属命名空间：
+
+```cpp
+apple::print("Hello");
+orange::print("Hello");
+```
+
+这里的 `::` 叫 **作用域解析运算符**（scope resolution operator）。它允许通过限定名进入命名空间作用域。多层命名空间逐层连接：
+
+```cpp
+apple::functions::Print();
+```
+
+`::` 也用于类作用域中的限定名称，例如嵌套类型、静态成员和类外的成员函数定义：
+
+```cpp
+class Renderer
+{
+public:
+    class Config {};
+    static void Initialize();
+    void Draw();
+};
+
+void Renderer::Initialize() {}
+void Renderer::Draw() {}
+
+int main()
+{
+    Renderer::Config config;
+    Renderer::Initialize();
+    Renderer renderer;
+    renderer.Draw();
+}
+```
+
+类作用域和命名空间作用域都能用来限定名字，但类并不是命名空间。调用非静态成员函数仍然需要对象，例如 `renderer.Draw()`；`Renderer::Draw()` 在类外用于定义这个成员函数时，则是限定其所属类。
+
+限定名的作用是把查找目标说清楚。它不会把一个函数改名，也不需要先写 `using namespace`
