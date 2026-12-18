@@ -137,3 +137,45 @@ int main()
 类作用域和命名空间作用域都能用来限定名字，但类并不是命名空间。调用非静态成员函数仍然需要对象，例如 `renderer.Draw()`；`Renderer::Draw()` 在类外用于定义这个成员函数时，则是限定其所属类。
 
 限定名的作用是把查找目标说清楚。它不会把一个函数改名，也不需要先写 `using namespace`
+
+### using namespace`、using-declaration 与命名空间别名
+
+```cpp
+using namespace apple;
+
+int main()
+{
+    print("Hello");
+}
+```
+
+此处 `print` 参与非限定名查找，因此调用可以解析到 `apple::print`。如果把 `apple` 换成 `orange`，同样写出的 `print` 就来自另一个命名空间。
+
+准确说，`using namespace apple;` 是 **using-directive**。它没有把 `apple` 中所有声明复制进当前作用域，而是让其中的名字参与非限定名查找。若作用域中另有同名声明，查找和重载决议仍可能产生歧义或选择不同候选。这与上一集讨论的风险一致。规则见 [C++ 标准草案 using-directive](https://eel.is/c++draft/namespace.udir)。
+
+如果只想让一个名字参与非限定查找，可以使用 **using-declaration**：
+
+```cpp
+using apple::print;
+
+int main()
+{
+    print("Hello");
+    orange::print("Hello");
+}
+```
+
+这样只引入 `apple::print` 这个名字，其他 `apple` 成员仍需写限定名。对一个 overloaded function name 来说，using-declaration 会引入该名字对应的重载集合。
+
+还可以给命名空间建立别名：
+
+```cpp
+namespace a = apple;
+
+int main()
+{
+    a::print("Hello");
+}
+```
+
+`a` 是 `apple` 的别名，仍保留限定访问的清晰度，同时缩短路径。命名空间别名本身也有作用域，例如上例在命名空间作用域声明的 `a` 可用于其后代码；若把声明写在函数体内，它只在该块内可见
