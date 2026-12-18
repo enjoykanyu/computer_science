@@ -228,3 +228,36 @@ int main()
 建议把别名或 using-directive 限制在尽量小的作用域。如果只在 `if` 代码块里需要，就放在那个块里；只在函数里需要，就放在函数体中。文件全局作用域应作为最后的选择，头文件中尤其要避免全局 using-directive。
 
 如果每个文件都把命名空间里的名称无差别地带入全局查找，命名空间隔离名称的价值就会被削弱，库和应用代码仍可能因同名名称冲突
+
+### inline namespace与C++17简写
+
+ **inline namespace**。它允许嵌套命名空间中的成员同时通过父命名空间查找，同时保留原有嵌套限定路径。一个常见用途是库版本兼容：
+
+```cpp
+namespace library
+{
+    inline namespace v2
+    {
+        void Open();
+    }
+}
+
+library::Open();    // 可通过父命名空间访问
+library::v2::Open();
+```
+
+inline namespace 不是 `using namespace` 的拼写替代。它是命名空间定义上的语言特性，影响特定的限定查找和 argument-dependent lookup（ADL）规则。C++11 起支持。标准规则见 [C++ 标准草案 inline namespace](https://eel.is/c++draft/namespace.def)。
+
+从 C++17 起，可以用一行声明嵌套命名空间：
+
+```cpp
+namespace apple::functions
+{
+    void Print()
+    {
+        // ...
+    }
+}
+```
+
+它等价于前面逐层嵌套的写法。旧编译器或使用低于 C++17 的语言模式时，可能不支持这种声明形式
