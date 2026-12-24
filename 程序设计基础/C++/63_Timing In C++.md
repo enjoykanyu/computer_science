@@ -33,3 +33,52 @@ auto start = std::chrono::high_resolution_clock::now();
 - duration.count() 取出时长中的数值。这里用 duration<float> 表示浮点数，示例按秒输出。
 - std::this_thread::sleep_for(1s) 让当前线程休眠约一秒。1s 是 chrono 的时间字面量，需要引入 std::literals::chrono_literals。
   实测值不一定恰好等于 1。线程休眠受系统调度影响，计时代码本身也会产生开销。因此，sleep_for(1s) 适合演示计时 API，但休眠和计时都不能被理解为绝对精确
+  
+### 用Timer自动测量作用域
+手动计时需要重复编写开始、结束和相减逻辑。Cherno 把这些逻辑封装进 Timer 结构体：
+- 构造函数执行时记录开始时间。
+- 析构函数执行时记录结束时间、计算耗时并输出。
+- 在待测函数开头创建一个 Timer 对象，就能测量整个函数作用域
+
+```cpp
+#include <chrono>
+#include <iostream>
+
+struct Timer
+{
+    std::chrono::time_point<std::chrono::steady_clock> m_Start;
+    std::chrono::duration<float> m_Duration;
+
+    Timer()
+    {
+        m_Start = std::chrono::steady_clock::now();
+    }
+
+    ~Timer()
+    {
+        auto end = std::chrono::steady_clock::now();
+        m_Duration = end - m_Start;
+
+        float ms = m_Duration.count() * 1000.0f;
+        std::cout << "Timer took " << ms << "ms" << std::endl;
+    }
+};
+
+void Function()
+{
+    Timer timer;
+
+    for (int i = 0; i < 100; i++)
+        std::cout << "Hello" << std::endl;
+}
+
+int main()
+{
+    Function();
+}
+```
+成员变量不能像局部变量一样使用 auto，所以视频写出了开始时间点的具体类型：
+```cpp
+std::chrono::time_point<std::chrono::steady_clock> m_Start;
+```
+结束时间点只在析构函数里临时取得，再与开始时间相减。m_Duration.count() 给出以秒为单位的数值，乘以 1000 后转换为毫秒
