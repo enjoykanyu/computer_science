@@ -82,3 +82,15 @@ int main()
 std::chrono::time_point<std::chrono::steady_clock> m_Start;
 ```
 结束时间点只在析构函数里临时取得，再与开始时间相减。m_Duration.count() 给出以秒为单位的数值，乘以 1000 后转换为毫秒
+
+为什么析构函数能计时
+Timer timer; 是局部对象。程序离开 Function() 的作用域时，局部对象会自动析构，因此计时逻辑会在函数退出时运行。这利用了 C++ 的对象生命周期机制，把作用域开始映射到构造函数，把作用域结束映射到析构函数。
+单位转换
+视频通过“秒的数值乘以 1000”得到毫秒。也可以使用 duration_cast 转换时长单位：
+```cpp
+auto elapsed = end - start;
+
+auto milliseconds =
+    std::chrono::duration_cast<std::chrono::milliseconds>(elapsed).count();
+```
+若使用整数时长，转换时可能会截去小数部分。需要保留小数毫秒时，可以使用以毫秒为单位的浮点时长，例如 std::chrono::duration<float, std::milli>
