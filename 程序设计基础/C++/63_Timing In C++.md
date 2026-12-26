@@ -94,3 +94,14 @@ auto milliseconds =
     std::chrono::duration_cast<std::chrono::milliseconds>(elapsed).count();
 ```
 若使用整数时长，转换时可能会截去小数部分。需要保留小数毫秒时，可以使用以毫秒为单位的浮点时长，例如 std::chrono::duration<float, std::milli>
+
+### std::endl与换行符对比
+运行函数，输出 100 次 "Hello"，视频中测得约 122 毫秒。接着，他将循环中的 std::endl 改为 "\n"，观察到执行时间约减少三分之一。
+```cpp
+// 原写法
+std::cout << "Hello" << std::endl;
+
+// 视频中的对比写法
+std::cout << "Hello\n";
+```
+std::endl 会写入换行符并刷新输出流，"\n" 只写入换行符。频繁刷新可能增加输出开销。不过，视频中的结果取决于运行环境、输出目标和构建配置，不能直接当成普遍的性能结论
